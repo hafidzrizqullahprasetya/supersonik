@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0b0b" />
-    <link rel="icon" type="image/jpeg" href="logo-civilion.jpg" />
+    <link rel="icon" type="image/jpeg" href="public/assets/images/logo-civilion.jpg" />
     <title>Admin — CIVILION 1949</title>
-    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="src/css/admin.css" />
   </head>
   <body>
     <main class="admin-shell">
       <section class="login-card" id="login-view">
-        <img src="logo-civilion.jpg" alt="CIVILION 1949" />
+        <img src="public/assets/images/logo-civilion.jpg" alt="CIVILION 1949" />
         <p class="eyebrow">Private workspace</p>
         <h1>ADMIN<br /><em>CIVILION.</em></h1>
         <p>Masuk untuk mengatur chant, lirik, audio, branding, dan konten halaman publik.</p>
@@ -73,9 +73,9 @@
         <div class="modal-actions" id="modal-actions"></div>
       </section>
     </div>
-    <script src="supabase-config.js"></script>
-    <script src="supabase-api.js"></script>
-    <script src="lyrics.js"></script>
-    <script src="admin.js"></script>
+    <script src="src/js/config/api.js"></script>
+    <script src="src/js/modules/api-client.js"></script>
+    <script src="src/js/modules/lyrics.js"></script>
+    <script src="src/js/admin.js"></script>
   </body>
 </html>

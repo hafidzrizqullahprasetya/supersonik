@@ -1,0 +1,362 @@
+[
+  {
+    "id": "528a1b92-7a8e-4089-a932-3f86b587dda1",
+    "sort_order": 0,
+    "title": "Civil Till I Die",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/9c21448f-8953-4644-8937-6f9b0511dc2a.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Civil till I die,",
+      "I'm Civil till I die..",
+      "I know I am I'm sure",
+      "I am I'm Civil till I die.."
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-07T14:19:56.601+00:00"
+  },
+  {
+    "id": "dac996e0-955d-49af-bee1-dbaa9a25358b",
+    "sort_order": 1,
+    "title": "⁠Kami Datang Lagi",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/1c534636-df87-4ce7-95a8-5244f6e949d0.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Kami datang lagi dukung sipil solid...",
+      "Lantang Kubernyanyi ...",
+      "Menang kan kembali ...",
+      "ooooo... ooooo",
+      "ooooo... ooooo"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-07T15:02:41.801+00:00"
+  },
+  {
+    "id": "5e35971a-34d8-4eee-ba83-d5dd53b712bd",
+    "sort_order": 2,
+    "title": " ⁠Merah Merah Teknik Sipil",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/1c0ad448-5e7a-4172-a3ab-0e502d75a706.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Merah Merah Teknik Sipil",
+      "Hitam Hitam Civilion",
+      "Maju terus pantang mundur",
+      "Teknik Sipil Jadi juara",
+      "la la la lalalala",
+      "la la la lalalala",
+      "la la la lalalala",
+      "lalalala"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-18T14:51:18.021+00:00"
+  },
+  {
+    "id": "0cd6a1af-d528-49e8-9100-02390fc0118b",
+    "sort_order": 3,
+    "title": "⁠Teknik Sipil Tunjukkan Aksimu",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/925b7c04-9556-4744-8d8a-a582bacc6c03.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Teknik sipil ..... tunjukkan aksimu",
+      "Teknik sipil ..... bantailah musuhmu",
+      "Kita dukung teknik sipil kita .. Oi",
+      "Sekarang dan selamanya",
+      "Teknik sipil ..... Ayo bergembira",
+      "Syalala oooo... 2x",
+      "Oooo..oooo..oooooooo"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-07T14:59:08.078+00:00"
+  },
+  {
+    "id": "462b7517-fe3b-43bf-9e80-c92c671263f4",
+    "sort_order": 4,
+    "title": "Teknik Sipil Yang Kutunggu Tunggu",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/ceed3368-0863-433b-ae83-44afac257b23.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Teknik Sipil yang kutunggu- kutunggu Kunanti-nanti (CEWEK : EEE AAA)",
+      "Telah lama ku berdiri berdiri menari nari (CEWEK : EEE AAA)",
+      "Bila Sipil menang lagi ku gembira (SEMUA : SYALALALALALA)",
+      "Ku kan slalu mendukungmu setiap waktu"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-18T14:51:56.888+00:00"
+  },
+  {
+    "id": "1f8c697d-f78c-4aab-a251-5eafd740ce66",
+    "sort_order": 5,
+    "title": "Hari Ini Sipilku Berlaga",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/0330b0ee-d126-4ca3-aedb-bea53aa5fc9e.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Hari ini sipilku berlaga..",
+      "Hari ini sipilku pemenangnya..",
+      "Ayo teknik sipil hancurkan lawannya",
+      "Kita teriak !! Teknik Sipil !!",
+      "Hey Teknik Sipil Teknik Teknik Sipil",
+      "Hey Teknik Sipil Teknik Teknik Sipil",
+      "Hey Teknik Sipil Teknik Teknik Sipil",
+      "Kita teriak Teknik Sipil !!!"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-07T14:20:37.854+00:00"
+  },
+  {
+    "id": "7b129f76-191b-4994-b258-1ea8ebee5a72",
+    "sort_order": 6,
+    "title": "Sipil Gadjah Mada",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/563df2b3-9ea9-42e4-a4f8-829754800f2c.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Sipil Gadjah Mada HOY !!! jadi juara !!",
+      "sampai mati takkan menyerah..",
+      "Hoy hoy hoy hoy.."
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-18T14:52:20.328+00:00"
+  },
+  {
+    "id": "ae02912b-4e4c-4fec-b562-ab0d0757f277",
+    "sort_order": 7,
+    "title": "Hari Ini Hari Yang Kutunggu-Tunggu",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/f90a4fee-b468-42df-9948-e601bd9cef15.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Hari ini ... Hari yang kutunggu tunggu",
+      "Kami datang mendukung teknik sipilku",
+      "Berjuanglah Jadilah yang nomor satu",
+      "Kami yakin sipilku jadi juara",
+      "Sipil Mania selalu gembira ria",
+      "Kita bersama dukung sipil ... Kita",
+      "Sipil ... Kita",
+      "Juara ... SATU!"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-18T15:14:00.632+00:00"
+  },
+  {
+    "id": "05a5fc27-d4b6-4c39-b9af-1fa1de6daebc",
+    "sort_order": 9,
+    "title": "Beginilah Gaya Anak Sipil",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/7fd8d676-011c-4f9c-8b51-ad47b82397f4.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Beginilah… Gaya anak sipil…",
+      "Slalu… setia… dukung teknik sipil…",
+      "(AYO SIPIL!!!)",
+      "Ayo Sipil.. Ayo Sipil.. Kita bergembira",
+      "(SKALI LAGI!!!)",
+      "Ayo Sipil.. Ayo Sipil.. Kita bergembira"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-07T15:27:09.67+00:00"
+  },
+  {
+    "id": "cfb3ba48-5c9f-4b89-b002-54dc9d29f178",
+    "sort_order": 10,
+    "title": "Kemenangan Didepan Mata",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/8675cdce-18ef-4971-af36-af095f3ad1b9.mp3",
+    "audio_type": "audio/wav",
+    "lyrics": [
+      "Kemenangan di depan mata",
+      "Percaya kita pasti bisa",
+      "Laga demi laga semangat membara",
+      "Ini saatnya kita juara",
+      "oo..oo..oo..oo",
+      "oo..oo..oo..oo"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-07T14:21:27.271+00:00"
+  },
+  {
+    "id": "03d49400-c4c9-49d8-9be9-addda5b8c636",
+    "sort_order": 11,
+    "title": "⁠Ayo Neng",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/220f9408-a33b-49ad-82b2-471e4bc5af69.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Neng ayo neng ayo dukung teknik sipil (cowok)",
+      "Bang ayo bang ayo dukung teknik sipil (cewek)",
+      "Dari pada dukung teknik ...",
+      "Lebih baik dukung teknik sipil",
+      "Teknik sipil ... oi ... jadi juara"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-07T15:26:08.756+00:00"
+  },
+  {
+    "id": "9725d35c-88ec-4001-96fc-9b4173912fb0",
+    "sort_order": 12,
+    "title": "Ayo Dukung TSL",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/fbf4b707-1a53-4cad-a667-34aa2519e99b.mp3",
+    "audio_type": "audio/wav",
+    "lyrics": [
+      "Ayo dukung TSL",
+      "Agar jadi JUARA",
+      "Kita kawal bersama tuk selama-lamanya",
+      "Ayo dukung TSL",
+      "Agar jadi JUARA",
+      "Kita kawal bersama tuk selama-lamanya",
+      "oole..oleo La grande storia (Cewek : Storiaaa)",
+      "oole..oleo Siamo Noi",
+      "oole..oleo La bella gloria (Cowok : Gloriaaa)",
+      "oole..oleo Vinci per noi!!"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-07T15:00:47.52+00:00"
+  },
+  {
+    "id": "a16366e8-cd83-461c-9c45-ab254babcd36",
+    "sort_order": 13,
+    "title": "⁠Terbaik Untukmu",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/abfcb217-dde9-473f-bfd5-4a8ca067240f.mp3",
+    "audio_type": "audio/wav",
+    "lyrics": [
+      "oooooooo...ooooooo...oooooooo...ooooooooooo",
+      "Kudatang disini berdiri tegak kembali",
+      "Sipil yang ku pandang",
+      "Dengarkan kami bernyanyi..",
+      "oooooooo...ooooooooo...ooooooooo...ooooooooooo",
+      "Tak pernah ku lelah kita tak akan menyerah",
+      "Tetaplah menjadi Sipil kebanggaan kami",
+      "Semua kan kuberikan..",
+      "Satukan semua tujuan..tuk menang..",
+      "SI PIL SO LID !!!",
+      "Hilang lelahku saat kita bersama..",
+      "Berikan terbaik untukmu disana..",
+      "Bersinarlah bagai bintang yang berpijar diangkasa..",
+      "Hilang lelahku saat kita bersama..",
+      "Berikan terbaik untukmu disana",
+      "Bersinarlah bagai bintang yang berpijar diangkasa..",
+      "Ole.. Ole.. Olee..olee Civilion Ole..oleee!",
+      "Ole.. Ole.. Olee..olee Civilion Ole..oleee!"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-18T14:53:02.556+00:00"
+  },
+  {
+    "id": "716de1ad-04c4-412e-aa97-7d989c6ce475",
+    "sort_order": 14,
+    "title": "Terus Berlari",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/1c89b117-2312-4984-a2ee-c5e63e23e7a0.mp3",
+    "audio_type": "audio/wav",
+    "lyrics": [
+      "Terus berlari tak kenal patah hati",
+      "asal kau menang ku bahagia",
+      "ooo..oo..ooooooo",
+      "ooo..oo..oo"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-18T15:03:02.595+00:00"
+  },
+  {
+    "id": "99ebc2fe-f467-4d64-85af-b3fd9c9ad3bc",
+    "sort_order": 17,
+    "title": "Ayo Sipil Tunjukkan Kehebatanmu",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/db204fc8-60e2-4cb1-9c2b-ca8f60b6c284.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "ayo sipil tunjukkan kehebatanmu",
+      "oi... oi... oi... oi...",
+      "ayo sipil jadilah yang nomor satu",
+      "oi... oi... oi... oi...",
+      "ayo sipil ku kan slalu mendukungmu",
+      "oi... oi... oi... oi...",
+      "ayo sipil hidup dan matiku",
+      "ayo teknik sipil, oi!",
+      "ayayayaya.....",
+      "civilion mendukungmu",
+      "ayo teknik sipil, oi!",
+      "ayayayaya.....",
+      "civilion mendukungmu"
+    ],
+    "published": true,
+    "created_at": "2026-08-18T15:19:14.704756+00:00",
+    "updated_at": "2026-08-18T15:31:59.293+00:00"
+  },
+  {
+    "id": "3b9f0ff3-711d-4b4b-a79e-fa52ac99256d",
+    "sort_order": 17,
+    "title": "Ayo Jangan Diam Saja",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/6d537e6b-63c5-4992-ba49-77abafa99dab.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Ayo dukung TSL",
+      "Ayo nyanyi bersama",
+      "Ayo JANGAN DIAM SAJA!!!",
+      "Ayo katakan oo..",
+      "oo.. ooo...",
+      "oo.. ooo...",
+      "oo.. ooo...",
+      "oo.. ooo..."
+    ],
+    "published": true,
+    "created_at": "2026-08-07T15:30:21.037429+00:00",
+    "updated_at": "2026-08-07T15:30:20.253+00:00"
+  },
+  {
+    "id": "753557c4-1562-45f6-98fc-b2676d6b777e",
+    "sort_order": 18,
+    "title": "Bukalah Matamu",
+    "audio_url": "https://ercereyhkxuwwpujjbjw.supabase.co/storage/v1/object/public/media/audio/8ef1e2c7-a1d1-47dc-af68-b4f3195ca74d.mp3",
+    "audio_type": "audio/mpeg",
+    "lyrics": [
+      "Bukalah matamu",
+      "Pasang telingamu",
+      "Lihatlah ke depan",
+      "Bernyanyi bersama",
+      "Kanan bersuara",
+      "Kiri bersuara",
+      "Satukan suara",
+      "Dukung Teknik SIpil",
+      "Oooooo.... SIPIL!",
+      "Oooooo.... SIPIL!",
+      "Oooooo.... SIPIL!",
+      "Oooooo.... SIPIL!"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T15:32:37.663927+00:00",
+    "updated_at": "2026-08-07T15:32:37.076+00:00"
+  },
+  {
+    "id": "59482904-6eba-4859-9608-d720c0ba8f50",
+    "sort_order": 20,
+    "title": "Anthem Civilion",
+    "audio_url": "https://ekarahmadi.github.io/supersonikChant/syalalalaTunjukkan.wav",
+    "audio_type": "audio/wav",
+    "lyrics": [
+      "Ingatlah dibarisan kita bersua",
+      "bergandengan kuatkan kita",
+      "teknik sipil yang kucinta",
+      "yakinlah tak kan berhenti ku bernyanyi",
+      "wujudkan semua mimpi",
+      "bersorak lantang kita berjuang",
+      "hingga akhir yang indah",
+      "...",
+      "Kita rayakan suka akan datang",
+      "Jiwaku Ragaku slalu untukmu",
+      "Takkan berhenti disini ..",
+      "Civilion Bersamamu",
+      "2x",
+      "...",
+      "Selalu... Selalu... Selalu"
+    ],
+    "published": true,
+    "created_at": "2026-08-07T09:45:29.0598+00:00",
+    "updated_at": "2026-08-07T15:27:33.372+00:00"
+  }
+]

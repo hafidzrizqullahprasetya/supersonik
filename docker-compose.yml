@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: civilion_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: civilion_user
+      POSTGRES_PASSWORD: civilion_secure_pass
+      POSTGRES_DB: civilion_db
+    volumes:
+      - civilion_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U civilion_user -d civilion_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - civilion_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: civilion_backend
+    restart: unless-stopped
+    ports:
+      - "1949:1949"
+    environment:
+      PORT: 1949
+      NODE_ENV: production
+      DATABASE_URL: postgresql://civilion_user:civilion_secure_pass@db:5432/civilion_db
+      JWT_SECRET: super_secret_jwt_key_civilion_1949_change_in_production
+      ADMIN_EMAIL: admin@gmail.com
+      ADMIN_PASSWORD: admin12345
+      CORS_ORIGIN: "*"
+    volumes:
+      - ./backend/data/media:/app/data/media
+      - ./backup_supabase:/backup_supabase:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - civilion_net
+
+volumes:
+  civilion_pgdata:
+    driver: local
+
+networks:
+  civilion_net:
+    driver: bridge

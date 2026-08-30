@@ -1,3 +1,9 @@
+/**
+ * CIVILION 1949 — Admin Styles
+ * Location: src/css/admin.css (canonical)
+ * Root fallback: admin.css (deprecated)
+ */
+
 :root { --ink: #0b0b0b; --paper: #f4f0e7; --red: #d71920; --muted: #817d74; --line: #d7d0c3; }
 * { box-sizing: border-box; }
 html { background: var(--paper); color: var(--ink); }

@@ -1,3 +1,11 @@
+/**
+ * CIVILION 1949 — Lyrics & Titles (Single Source of Truth)
+ * Location: src/js/modules/lyrics.js (canonical)
+ * Also available as: lyrics.js at root (deprecated)
+ * Exports: window.CIVILION_LYRICS, window.CIVILION_TITLES
+ * Used by: public-content.js, script.js, admin.js (seed)
+ */
+
 const lyricsBySource = {
   'TeknikGadjahMadaGitar.mp3': ['Teknik Gadjah Mada', 'Teknik Gadjah Mada slalu ada di hatiku', 'Menanglah menang kami bersamamu slalu ada mendukungmu'],
   'syalalaGitar.mp3': ['Syalalalalalalalalalala 2x', 'Ooooooooooo 2x', 'Amarah senyum, dan air mata, ku korbankan seluruh jiwa dan raga..', 'Lantunan doa, terus menggema, digdaya supersonik', 'Serang musuhmu, libas musuhmu, ku bela kau bela kau bela kau kau kau…', 'Serang lawanmu, bantai lawanmu, Jayalah kau teknikku', 'Oooo ooooo ooooo oooo ooo ooo oo oo..', 'oooo ooooo ooooo oooo ooo… (2x)'],

@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" }
+      ]
+    },
+    {
+      "source": "/(.*).(css|js|jpg|jpeg|png|webp|avif|svg|ico)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/src/(.*).(css|js)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/public/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/styles.css", "destination": "/src/css/styles.css" },
+    { "source": "/admin.css", "destination": "/src/css/admin.css" },
+    { "source": "/api-config.js", "destination": "/src/js/config/api.js" },
+    { "source": "/api-client.js", "destination": "/src/js/modules/api-client.js" },
+    { "source": "/lyrics.js", "destination": "/src/js/modules/lyrics.js" },
+    { "source": "/public-content.js", "destination": "/src/js/modules/public-content.js" },
+    { "source": "/script.js", "destination": "/src/js/script.js" },
+    { "source": "/admin.js", "destination": "/src/js/admin.js" },
+    { "source": "/hero-bg.webp", "destination": "/public/assets/images/hero-bg.webp" },
+    { "source": "/hero-bg.avif", "destination": "/public/assets/images/hero-bg.avif" },
+    { "source": "/cd.webp", "destination": "/public/assets/images/cd.webp" },
+    { "source": "/cd.avif", "destination": "/public/assets/images/cd.avif" },
+    { "source": "/logo-civilion.jpg", "destination": "/public/assets/images/logo-civilion.jpg" },
+    { "source": "/logo-logo.png", "destination": "/public/assets/images/logo-logo.png" },
+    { "source": "/logo-supersonik.png", "destination": "/public/assets/images/logo-supersonik.png" }
+  ]
+}

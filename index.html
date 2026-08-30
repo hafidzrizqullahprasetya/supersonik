@@ -9,7 +9,7 @@
       content="CIVILION 1949, official supporter komunitas Teknik Sipil dan Lingkungan UGM. ¡Vinci per noi!"
     />
     <title>CIVILION — civilion1949</title>
-    <link rel="icon" type="image/jpeg" href="logo-civilion.jpg" />
+    <link rel="icon" type="image/jpeg" href="public/assets/images/logo-civilion.jpg" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,12 +17,12 @@
       href="https://fonts.googleapis.com/css2?family=Anton&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display:ital@0;1&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="src/css/styles.css" />
   </head>
   <body class="content-loading">
     <header class="site-header" id="top">
       <a class="brand" href="#top" aria-label="CIVILION, kembali ke atas">
-        <img class="brand-logo" src="logo-civilion.jpg" alt="CIVILION" />
+        <img class="brand-logo" src="public/assets/images/logo-civilion.jpg" alt="CIVILION" />
       </a>
 
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
@@ -66,7 +66,7 @@
       <section class="collaborators" aria-label="Logo kolaborator komunitas">
         <div class="logo-track">
           <div class="logo-row logo-image-row">
-            <img src="logo-civilion.jpg" alt="Logo CIVILION" />
+            <img src="public/assets/images/logo-civilion.jpg" alt="Logo CIVILION" />
           </div>
         </div>
       </section>
@@ -83,8 +83,8 @@
               <strong>CIVILION<br />CHANT!</strong>
           </div>
           <picture class="record-disc">
-            <source srcset="cd.avif" type="image/avif" />
-            <img src="cd.webp" alt="" aria-hidden="true" />
+            <source srcset="public/assets/images/cd.avif" type="image/avif" />
+            <img src="public/assets/images/cd.webp" alt="" aria-hidden="true" />
           </picture>
         </div>
 
@@ -198,7 +198,7 @@
 
     <footer class="site-footer">
       <a class="brand footer-brand" href="#top">
-        <img class="brand-logo" src="logo-civilion.jpg" alt="CIVILION" />
+        <img class="brand-logo" src="public/assets/images/logo-civilion.jpg" alt="CIVILION" />
       </a>
       <div class="footer-links">
         <a href="https://www.instagram.com/civilion1949/" target="_blank" rel="noreferrer">Instagram <span class="external-icon" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></a>
@@ -208,10 +208,10 @@
       <a class="back-top" href="#top">Kembali ke atas ↑</a>
     </footer>
 
-    <script src="supabase-config.js"></script>
-    <script src="supabase-api.js"></script>
-    <script src="lyrics.js"></script>
-    <script src="public-content.js"></script>
-    <script src="script.js"></script>
+    <script src="src/js/config/api.js"></script>
+    <script src="src/js/modules/api-client.js"></script>
+    <script src="src/js/modules/lyrics.js"></script>
+    <script src="src/js/modules/public-content.js"></script>
+    <script src="src/js/script.js"></script>
   </body>
 </html>
