@@ -12,11 +12,9 @@ const mediaRoutes = require("./routes/media");
 const app = express();
 const PORT = config.port;
 
-const corsOrigins = config.corsOrigin;
 app.use(
   cors({
-    origin: corsOrigins === "*" ? true : corsOrigins,
-    credentials: true,
+    origin: "*",
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   })
