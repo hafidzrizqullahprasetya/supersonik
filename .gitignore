@@ -30,3 +30,4 @@ backend/data/media/misc/*
 .idea/
 *.swp
 *.swo
+backup_supabase/media/
