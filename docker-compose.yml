@@ -29,7 +29,7 @@ services:
       PORT: 1949
       NODE_ENV: production
       DATABASE_URL: postgresql://civilion_user:civilion_secure_pass@db:5432/civilion_db
-      JWT_SECRET: super_secret_jwt_key_civilion_1949_change_in_production
+      JWT_SECRET: RAalhPwJ7iei0INHyTHnSZD84oXdT6IJFruC9uHq5qWTrxaBagogKF85XRuH
       ADMIN_EMAIL: admin@gmail.com
       ADMIN_PASSWORD: admin12345
       CORS_ORIGIN: "*"
