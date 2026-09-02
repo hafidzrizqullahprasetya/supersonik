@@ -44,7 +44,7 @@
               <input type="hidden" name="id" />
               <label>Judul<input name="title" required /></label>
               <div class="form-grid"><label>Urutan<input name="sort_order" type="number" min="0" required /></label><label>Format audio<select name="audio_type"><option value="audio/mpeg">MP3</option><option value="audio/wav">WAV</option></select></label></div>
-              <label>Audio URL<input name="audio_url" type="url" placeholder="Upload file atau tempel URL" /></label>
+              <label>Audio URL<input name="audio_url" type="text" placeholder="Upload file atau tempel URL" /></label>
               <div class="upload-row"><label class="file-picker">Upload audio<input id="audio-file" type="file" accept="audio/*" /></label><button class="button danger compact" id="delete-audio-button" type="button">Hapus audio</button></div>
               <audio class="editor-audio" id="editor-audio" controls preload="none" hidden></audio>
               <label class="check-label"><input name="published" type="checkbox" checked /> Tampilkan di website publik</label>
