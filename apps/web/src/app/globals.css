@@ -72,17 +72,24 @@
   top: 12px;
   left: 12px;
   z-index: 60;
-  padding: 10px 16px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
   background: var(--color-crimson);
   color: var(--color-ivory);
   font-size: 13px;
   font-weight: 700;
-  transform: translateY(-200%);
-  transition: transform 0.2s ease;
 }
 
 .skip-link:focus {
-  transform: translateY(0);
+  width: auto;
+  height: auto;
+  padding: 10px 16px;
+  overflow: visible;
+  clip-path: none;
 }
 
 .text-outline-ivory {
