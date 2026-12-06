@@ -1,0 +1,27 @@
+{
+  "name": "civilion-monorepo",
+  "version": "2.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @civilion/api --filter @civilion/web dev",
+    "dev:api": "pnpm --filter @civilion/api dev",
+    "dev:web": "pnpm --filter @civilion/web dev",
+    "build": "pnpm --filter @civilion/shared build && pnpm --filter @civilion/api build && pnpm --filter @civilion/web build",
+    "build:api": "pnpm --filter @civilion/shared build && pnpm --filter @civilion/api build",
+    "build:web": "pnpm --filter @civilion/shared build && pnpm --filter @civilion/web build",
+    "typecheck": "pnpm --filter @civilion/shared build && pnpm -r typecheck",
+    "test": "pnpm --filter @civilion/shared build && pnpm -r test",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

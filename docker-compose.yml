@@ -1,51 +1,41 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: civilion_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: civilion_user
-      POSTGRES_PASSWORD: civilion_secure_pass
-      POSTGRES_DB: civilion_db
+      POSTGRES_USER: ${POSTGRES_USER:-civilion_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-civilion_db}
     volumes:
       - civilion_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U civilion_user -d civilion_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-civilion_user} -d ${POSTGRES_DB:-civilion_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
-    networks:
-      - civilion_net
 
-  backend:
+  api:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: civilion_backend
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: civilion-api:local
     restart: unless-stopped
-    ports:
-      - "1949:1949"
-    environment:
-      PORT: 1949
-      NODE_ENV: production
-      DATABASE_URL: postgresql://civilion_user:civilion_secure_pass@db:5432/civilion_db
-      JWT_SECRET: RAalhPwJ7iei0INHyTHnSZD84oXdT6IJFruC9uHq5qWTrxaBagogKF85XRuH
-      ADMIN_EMAIL: admin@gmail.com
-      ADMIN_PASSWORD: admin12345
-      CORS_ORIGIN: "*"
-    volumes:
-      - ./backend/data/media:/app/data/media
-      - ./backup_supabase:/backup_supabase:ro
     depends_on:
       db:
         condition: service_healthy
-    networks:
-      - civilion_net
+    environment:
+      PORT: ${PORT:-1949}
+      NODE_ENV: ${NODE_ENV:-production}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-civilion_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-civilion_db}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://chant-civilion.vercel.app}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@civilion.id}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      MEDIA_ROOT: /app/data/media
+    volumes:
+      - ./data/media:/app/data/media
+    ports:
+      - "127.0.0.1:${PORT:-1949}:1949"
 
 volumes:
   civilion_pgdata:
-    driver: local
-
-networks:
-  civilion_net:
-    driver: bridge

@@ -1,9 +1,0 @@
-node_modules
-backend/node_modules
-backend/data/media
-public/assets
-*.min.js
-*.avif
-*.webp
-*.jpg
-*.png

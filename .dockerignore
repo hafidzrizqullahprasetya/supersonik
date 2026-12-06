@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.env
+.env.*
+data/media
+apps/web
+backup_supabase
+legacy
+public
+src

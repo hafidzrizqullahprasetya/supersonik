@@ -1,8 +1,11 @@
+apps/api
 backend
 backup_supabase
+data
 docs
 legacy
-node_modules
-backend/node_modules
-*.log
+docker-compose.yml
+.dockerignore
 .env
+.env.*
+*.log
