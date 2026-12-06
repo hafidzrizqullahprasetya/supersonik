@@ -2,7 +2,7 @@
 
 Website chant supporter Teknik Sipil & Lingkungan UGM — `chant-civilion.vercel.app`
 
-Frontend static (Vercel) + Backend `Node/Express/Postgres` self-hosted di homeserver `civilion.octane.web.id:1949`.
+Frontend static (Vercel) + Backend `Node/Express/Postgres` self-hosted di homeserver `civilion-api.hafidz.ai.id:1949`.
 
 ## Stack
 - Frontend: HTML/CSS/JS vanilla (`src/`, `public/assets/images`)
@@ -14,7 +14,7 @@ Frontend static (Vercel) + Backend `Node/Express/Postgres` self-hosted di homese
 ```
 index.html, admin.html          # monolith, di root
 src/css/                        # styles.css, admin.css
-src/js/config/api.js            # baseUrl: localhost:1949 / https://civilion.octane.web.id
+src/js/config/api.js            # baseUrl: localhost:1949 / https://civilion-api.hafidz.ai.id
 src/js/modules/                 # api-client, lyrics, public-content
 src/js/                         # script.js (player), admin.js, utils/helpers
 public/assets/images/           # hero-bg, cd, logo
@@ -39,7 +39,7 @@ Env: `backend/.env` (copy dari `backend/.env.example`) — `PORT=1949`, `DATABAS
 
 ## Deploy
 - **Frontend:** push ke `main` → Vercel `chant-civilion.vercel.app` (Output `"."`, Framework `Other`)
-- **Backend:** `docker compose up -d --build` di homeserver `192.168.18.115` — tunnel `civilion.octane.web.id` → `localhost:1949` (`cloudflared` systemd)
+- **Backend:** Dokploy (`Projects / Civilion`) di homeserver `192.168.18.115` — tunnel `civilion-api.hafidz.ai.id` → `localhost:1949` (`cloudflared` systemd)
 
 ## Admin
 `https://chant-civilion.vercel.app/admin.html`

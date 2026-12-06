@@ -9,6 +9,6 @@ window.API_CONFIG = {
     if (isLocal) return "http://localhost:1949";
     const saved = localStorage.getItem("civilion_api_url");
     if (saved) return saved.replace(/\/+$/, "");
-    return (window.__CIVILION_API_URL__ || "https://civilion.octane.web.id").replace(/\/+$/, "");
+    return (window.__CIVILION_API_URL__ || "https://civilion-api.hafidz.ai.id").replace(/\/+$/, "");
   })(),
 };
