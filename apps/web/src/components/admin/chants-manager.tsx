@@ -371,9 +371,11 @@ export function ChantsManager({
                         </span>
                         <span className="mt-0.5 block text-xs text-muted-light">
                           Urutan {chant.sort_order} ·{" "}
-                          {chant.audio_url
-                            ? chant.audio_type.replace("audio/", "").toUpperCase()
-                            : "Tanpa audio"}{" "}
+                          {!chant.audio_url
+                            ? "Tanpa audio"
+                            : chant.audio_type === "audio/mpeg"
+                              ? "MP3"
+                              : chant.audio_type.replace("audio/", "").toUpperCase()}{" "}
                           · {chant.lyrics.length} baris
                         </span>
                       </div>

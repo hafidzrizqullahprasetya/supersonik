@@ -2,12 +2,16 @@ interface IconProps {
   className?: string;
 }
 
-const base = "shrink-0";
+function iconClass(className?: string, defaultSize = "h-4 w-4"): string {
+  if (!className) return `shrink-0 ${defaultSize}`;
+  const hasSize = /\b(?:h|w|size)-/.test(className);
+  return hasSize ? `shrink-0 ${className}` : `shrink-0 ${defaultSize} ${className}`;
+}
 
-export function MusicIcon({ className = "h-4 w-4" }: IconProps) {
+export function MusicIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -23,10 +27,10 @@ export function MusicIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function SlidersIcon({ className = "h-4 w-4" }: IconProps) {
+export function SlidersIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -42,10 +46,10 @@ export function SlidersIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function ShieldIcon({ className = "h-4 w-4" }: IconProps) {
+export function ShieldIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -60,10 +64,10 @@ export function ShieldIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function PlusIcon({ className = "h-4 w-4" }: IconProps) {
+export function PlusIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -76,10 +80,10 @@ export function PlusIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function SearchIcon({ className = "h-4 w-4" }: IconProps) {
+export function SearchIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -93,10 +97,10 @@ export function SearchIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function EyeIcon({ className = "h-4 w-4" }: IconProps) {
+export function EyeIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -111,10 +115,10 @@ export function EyeIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function EyeOffIcon({ className = "h-4 w-4" }: IconProps) {
+export function EyeOffIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -131,10 +135,10 @@ export function EyeOffIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function ArrowLeftIcon({ className = "h-4 w-4" }: IconProps) {
+export function ArrowLeftIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -149,10 +153,10 @@ export function ArrowLeftIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function ExternalIcon({ className = "h-4 w-4" }: IconProps) {
+export function ExternalIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -168,10 +172,10 @@ export function ExternalIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function LogOutIcon({ className = "h-4 w-4" }: IconProps) {
+export function LogOutIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -187,10 +191,10 @@ export function LogOutIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function MenuIcon({ className = "h-5 w-5" }: IconProps) {
+export function MenuIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className, "h-5 w-5")}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -203,10 +207,10 @@ export function MenuIcon({ className = "h-5 w-5" }: IconProps) {
   );
 }
 
-export function CloseIcon({ className = "h-4 w-4" }: IconProps) {
+export function CloseIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -219,10 +223,10 @@ export function CloseIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function UploadIcon({ className = "h-4 w-4" }: IconProps) {
+export function UploadIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -238,10 +242,10 @@ export function UploadIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function TrashIcon({ className = "h-4 w-4" }: IconProps) {
+export function TrashIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -257,10 +261,10 @@ export function TrashIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function CheckCircleIcon({ className = "h-4 w-4" }: IconProps) {
+export function CheckCircleIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
@@ -275,10 +279,10 @@ export function CheckCircleIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function AlertIcon({ className = "h-4 w-4" }: IconProps) {
+export function AlertIcon({ className }: IconProps) {
   return (
     <svg
-      className={`${base} ${className}`}
+      className={iconClass(className)}
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
