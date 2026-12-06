@@ -1,9 +1,6 @@
-apps/api
-backend
 backup_supabase
 data
 docs
-legacy
 docker-compose.yml
 .dockerignore
 .env
