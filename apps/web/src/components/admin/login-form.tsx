@@ -37,7 +37,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         className="mb-10 h-28 w-28 rounded-full object-contain"
       />
       <p className="m-0 text-[11px] font-bold uppercase tracking-[0.16em] text-crimson-dark">
-        Workspace Admin
+        Admin CIVILION 1949
       </p>
       <h1 className="mt-2 font-display text-[clamp(52px,10vw,108px)] font-normal uppercase leading-[0.88] tracking-[-0.02em] text-ink">
         ADMIN

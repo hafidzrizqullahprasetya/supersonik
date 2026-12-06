@@ -149,7 +149,7 @@ export function AdminDashboard() {
         <header className="flex flex-wrap items-end justify-between gap-6 border-b border-ink pb-7">
           <div>
             <p className="m-0 text-[11px] font-bold uppercase tracking-[0.16em] text-crimson-dark">
-              Civilion 1949 Control Room
+              Panel Kelola CIVILION 1949
             </p>
             <h1 className="mt-1 font-display text-[clamp(44px,7vw,92px)] font-normal uppercase leading-[0.88] text-ink">
               CIVILION <em className="text-outline-crimson not-italic">ADMIN.</em>

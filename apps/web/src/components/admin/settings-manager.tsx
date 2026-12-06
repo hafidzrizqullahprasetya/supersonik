@@ -1,7 +1,7 @@
 "use client";
 
 import { extractMediaPath, resolveMediaUrl, type SiteSettings } from "@civilion/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { deleteAdminMedia, saveAdminSettings, uploadAdminMedia } from "@/lib/api";
 import { mergeWithDefaultSettings, PUBLIC_API_URL } from "@/lib/defaults";
 import type { ModalConfig } from "./confirm-modal";
@@ -23,13 +23,16 @@ export function SettingsManager({
   onError,
   openModal,
 }: SettingsManagerProps) {
-  const [form, setForm] = useState(() => mergeWithDefaultSettings(initialSettings));
+  const baseline = useMemo(() => mergeWithDefaultSettings(initialSettings), [initialSettings]);
+  const [form, setForm] = useState(baseline);
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
 
   useEffect(() => {
-    setForm(mergeWithDefaultSettings(initialSettings));
-  }, [initialSettings]);
+    setForm(baseline);
+  }, [baseline]);
+
+  const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(baseline);
 
   const handleSaveAll = async () => {
     setSaving(true);
@@ -100,11 +103,11 @@ export function SettingsManager({
 
     if (!currentUrl) return;
     const ok = await openModal({
-      title: "Hapus gambar?",
-      message: "Gambar kustom akan dihapus dan halaman kembali menggunakan aset bawaan.",
+      title: "Reset gambar?",
+      message: "Gambar kustom akan dihapus dari server dan halaman kembali ke aset bawaan.",
       tone: "danger",
       confirm: true,
-      confirmLabel: "Hapus",
+      confirmLabel: "Reset",
     });
     if (!ok) return;
 
@@ -123,8 +126,8 @@ export function SettingsManager({
       await saveAdminSettings(token, { [group]: nextForm[group] });
       onUpdated(nextForm);
       await openModal({
-        title: "Gambar terhapus",
-        message: "Pengaturan gambar telah direset.",
+        title: "Gambar direset",
+        message: "Pengaturan gambar telah dikembalikan ke bawaan.",
       });
     } catch (err) {
       onError(err);
@@ -149,32 +152,56 @@ export function SettingsManager({
           <h2 className="mt-1 font-display text-[clamp(44px,6vw,84px)] font-normal uppercase leading-[0.9] text-ink">
             SETTINGS.
           </h2>
-          <p className="mt-2 max-w-[440px] text-sm text-muted-light">
+          <p className="mt-2 max-w-[460px] text-sm text-muted-light">
             Ubah teks hero, rilisan, branding, dan footer tanpa menyentuh kode.
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => void handleSaveAll()}
-          className="min-h-[44px] bg-ink px-6 text-xs font-bold uppercase tracking-[0.08em] text-ivory hover:bg-crimson-dark disabled:opacity-60"
-        >
-          {saving ? "Menyimpan..." : "Simpan semua"}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          {hasUnsavedChanges ? (
+            <span className="border border-crimson-dark/40 bg-crimson-dark/10 px-3 py-2 text-xs font-semibold text-crimson-dark">
+              Perubahan belum disimpan
+            </span>
+          ) : null}
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void handleSaveAll()}
+            className="min-h-[44px] bg-ink px-6 text-xs font-bold uppercase tracking-[0.08em] text-ivory hover:bg-crimson-dark disabled:opacity-60"
+          >
+            {saving ? "Menyimpan..." : "Simpan semua"}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <fieldset className="grid min-w-0 gap-4 border border-line-light p-6">
+        <fieldset className="grid min-w-0 gap-4 border border-line-light bg-white/40 p-6">
           <legend className="px-2 font-display text-2xl uppercase text-ink">Hero</legend>
 
-          <div className="overflow-hidden border border-line-light bg-ink">
+          <div className="border border-line-light bg-ink">
             <img
               src={heroPreview}
               alt="Preview background hero"
               width={640}
               height={220}
-              className="h-40 w-full object-cover"
+              className="h-44 w-full object-cover"
+            />
+            <p className="m-0 border-t border-ivory/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.08em] text-muted-dark">
+              Preview background hero saat ini
+            </p>
+          </div>
+
+          <div className="grid gap-1.5">
+            <label htmlFor="hero-bg-url" className="text-xs font-bold uppercase tracking-[0.05em]">
+              Background URL
+            </label>
+            <input
+              id="hero-bg-url"
+              value={form.hero.background_url}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, hero: { ...p.hero, background_url: e.target.value } }))
+              }
+              className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
             />
           </div>
 
@@ -214,7 +241,7 @@ export function SettingsManager({
               onChange={(e) =>
                 setForm((p) => ({ ...p, hero: { ...p.hero, eyebrow: e.target.value } }))
               }
-              className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+              className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
             />
           </div>
 
@@ -229,7 +256,7 @@ export function SettingsManager({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, hero: { ...p.hero, title: e.target.value } }))
                 }
-                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
               />
             </div>
 
@@ -246,7 +273,7 @@ export function SettingsManager({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, hero: { ...p.hero, title_emphasis: e.target.value } }))
                 }
-                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
               />
             </div>
           </div>
@@ -265,7 +292,7 @@ export function SettingsManager({
               onChange={(e) =>
                 setForm((p) => ({ ...p, hero: { ...p.hero, description: e.target.value } }))
               }
-              className="rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+              className="rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
             />
           </div>
 
@@ -282,13 +309,13 @@ export function SettingsManager({
               onChange={(e) =>
                 setForm((p) => ({ ...p, hero: { ...p.hero, location: e.target.value } }))
               }
-              className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+              className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
             />
           </div>
         </fieldset>
 
         <div className="grid gap-6">
-          <fieldset className="grid min-w-0 gap-4 border border-line-light p-6">
+          <fieldset className="grid min-w-0 gap-4 border border-line-light bg-white/40 p-6">
             <legend className="px-2 font-display text-2xl uppercase text-ink">Rilisan</legend>
 
             <div className="grid gap-1.5">
@@ -304,7 +331,7 @@ export function SettingsManager({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, release: { ...p.release, eyebrow: e.target.value } }))
                 }
-                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
               />
             </div>
 
@@ -322,7 +349,7 @@ export function SettingsManager({
                   onChange={(e) =>
                     setForm((p) => ({ ...p, release: { ...p.release, title: e.target.value } }))
                   }
-                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
                 />
               </div>
 
@@ -342,7 +369,7 @@ export function SettingsManager({
                       release: { ...p.release, title_emphasis: e.target.value },
                     }))
                   }
-                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
                 />
               </div>
             </div>
@@ -364,7 +391,7 @@ export function SettingsManager({
                       release: { ...p.release, cover_label: e.target.value },
                     }))
                   }
-                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
                 />
               </div>
 
@@ -384,18 +411,18 @@ export function SettingsManager({
                       release: { ...p.release, cover_title: e.target.value },
                     }))
                   }
-                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
                 />
               </div>
             </div>
           </fieldset>
 
-          <fieldset className="grid min-w-0 gap-4 border border-line-light p-6">
+          <fieldset className="grid min-w-0 gap-4 border border-line-light bg-white/40 p-6">
             <legend className="px-2 font-display text-2xl uppercase text-ink">
               Branding & Footer
             </legend>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <div className="grid h-28 place-items-center border border-line-light bg-[#e5e0d5]">
                   <img
@@ -406,20 +433,31 @@ export function SettingsManager({
                     className="h-20 w-20 rounded-full object-contain"
                   />
                 </div>
-                <label className="relative inline-flex min-h-[44px] items-center justify-center border border-dashed border-crimson-dark px-2 text-xs font-bold uppercase tracking-[0.05em] text-crimson-dark">
-                  <span>{uploadingField === "branding.logo_url" ? "Upload..." : "Logo utama"}</span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/avif"
-                    disabled={uploadingField !== null}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) void handleUploadImage(file, "branding", "logo_url");
-                      e.target.value = "";
-                    }}
-                    className="sr-only"
-                  />
-                </label>
+                <div className="flex gap-2">
+                  <label className="relative inline-flex min-h-[44px] flex-1 items-center justify-center border border-dashed border-crimson-dark px-2 text-xs font-bold uppercase tracking-[0.05em] text-crimson-dark hover:bg-crimson-dark/5">
+                    <span>
+                      {uploadingField === "branding.logo_url" ? "Upload..." : "Logo utama"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      disabled={uploadingField !== null}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleUploadImage(file, "branding", "logo_url");
+                        e.target.value = "";
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteImage("branding", "logo_url")}
+                    className="min-h-[44px] border border-crimson-dark px-3 text-xs font-bold uppercase tracking-[0.05em] text-crimson-dark hover:bg-crimson-dark hover:text-ivory"
+                  >
+                    Reset
+                  </button>
+                </div>
               </div>
 
               <div className="grid gap-2">
@@ -432,24 +470,33 @@ export function SettingsManager({
                     className="h-20 w-20 rounded-full object-contain"
                   />
                 </div>
-                <label className="relative inline-flex min-h-[44px] items-center justify-center border border-dashed border-crimson-dark px-2 text-xs font-bold uppercase tracking-[0.05em] text-crimson-dark">
-                  <span>
-                    {uploadingField === "branding.collaborator_logo_url"
-                      ? "Upload..."
-                      : "Kolaborator"}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/avif"
-                    disabled={uploadingField !== null}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) void handleUploadImage(file, "branding", "collaborator_logo_url");
-                      e.target.value = "";
-                    }}
-                    className="sr-only"
-                  />
-                </label>
+                <div className="flex gap-2">
+                  <label className="relative inline-flex min-h-[44px] flex-1 items-center justify-center border border-dashed border-crimson-dark px-2 text-xs font-bold uppercase tracking-[0.05em] text-crimson-dark hover:bg-crimson-dark/5">
+                    <span>
+                      {uploadingField === "branding.collaborator_logo_url"
+                        ? "Upload..."
+                        : "Kolaborator"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      disabled={uploadingField !== null}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleUploadImage(file, "branding", "collaborator_logo_url");
+                        e.target.value = "";
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteImage("branding", "collaborator_logo_url")}
+                    className="min-h-[44px] border border-crimson-dark px-3 text-xs font-bold uppercase tracking-[0.05em] text-crimson-dark hover:bg-crimson-dark hover:text-ivory"
+                  >
+                    Reset
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -470,7 +517,7 @@ export function SettingsManager({
                     branding: { ...p.branding, source_url: e.target.value },
                   }))
                 }
-                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
               />
             </div>
 
@@ -487,7 +534,7 @@ export function SettingsManager({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, footer: { ...p.footer, text: e.target.value } }))
                 }
-                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/70 px-3 py-2 text-sm text-ink"
+                className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
               />
             </div>
           </fieldset>

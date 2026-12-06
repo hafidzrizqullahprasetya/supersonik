@@ -134,7 +134,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .record-disc[data-playing="true"] {
+  .record-disc {
     animation: cd-spin 24s linear infinite;
   }
 }
