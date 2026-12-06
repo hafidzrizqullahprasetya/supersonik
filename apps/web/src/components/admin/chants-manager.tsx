@@ -7,7 +7,7 @@ import {
   normalizeBrandText,
   resolveMediaUrl,
 } from "@civilion/shared";
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   createAdminChant,
   deleteAdminChant,
@@ -16,6 +16,15 @@ import {
   uploadAdminMedia,
 } from "@/lib/api";
 import { PUBLIC_API_URL } from "@/lib/defaults";
+import type { ToastNotice } from "./admin-dashboard";
+import {
+  ArrowLeftIcon,
+  CloseIcon,
+  PlusIcon,
+  SearchIcon,
+  TrashIcon,
+  UploadIcon,
+} from "./admin-icons";
 import type { ModalConfig } from "./confirm-modal";
 
 const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
@@ -24,6 +33,7 @@ interface ChantsManagerProps {
   token: string;
   chants: Chant[];
   onRefresh: () => Promise<void>;
+  onNotify: (notice: ToastNotice) => void;
   onError: (err: unknown) => void;
   openModal: (config: ModalConfig) => Promise<boolean>;
 }
@@ -39,79 +49,91 @@ interface EditorState {
   lyricsText: string;
 }
 
+type StatusFilter = "all" | "published" | "draft";
+
+function toAudioType(raw: string | undefined): AudioType {
+  if (raw === "audio/wav" || raw === "audio/ogg" || raw === "audio/mp4" || raw === "audio/webm") {
+    return raw;
+  }
+  return "audio/mpeg";
+}
+
+function buildEditorFromChant(chant: Chant): EditorState {
+  return {
+    id: chant.id,
+    title: chant.title,
+    sortOrder: chant.sort_order,
+    audioUrl: chant.audio_url ?? "",
+    originalAudioUrl: chant.audio_url ?? "",
+    audioType: toAudioType(chant.audio_type),
+    published: chant.published,
+    lyricsText: (chant.lyrics || []).join("\n"),
+  };
+}
+
 export function ChantsManager({
   token,
   chants,
   onRefresh,
+  onNotify,
   onError,
   openModal,
 }: ChantsManagerProps) {
-  const [editor, setEditor] = useState<EditorState | null>(null);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [editor, setEditor] = useState<EditorState | null>(() =>
+    chants[0] ? buildEditorFromChant(chants[0]) : null,
+  );
+  const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [pendingDeletePaths, setPendingDeletePaths] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const editorRef = useRef<HTMLFormElement>(null);
 
-  const publishedCount = chants.filter((c) => c.published).length;
+  useEffect(() => {
+    if (!editor && chants[0]) {
+      setEditor(buildEditorFromChant(chants[0]));
+    }
+  }, [chants, editor]);
+
+  const publishedCount = useMemo(() => chants.filter((c) => c.published).length, [chants]);
   const draftCount = chants.length - publishedCount;
 
-  const scrollEditorIntoView = () => {
-    window.setTimeout(() => {
-      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      editorRef.current?.scrollIntoView({
-        behavior: prefersReduced ? "auto" : "smooth",
-        block: "start",
-      });
-    }, 60);
+  const filteredChants = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return chants.filter((chant) => {
+      if (statusFilter === "published" && !chant.published) return false;
+      if (statusFilter === "draft" && chant.published) return false;
+      if (!q) return true;
+      return normalizeBrandText(chant.title).toLowerCase().includes(q);
+    });
+  }, [chants, query, statusFilter]);
+
+  const openNewChant = () => {
+    setPendingDeletePaths([]);
+    setEditor({
+      id: null,
+      title: "",
+      sortOrder: chants.length,
+      audioUrl: "",
+      originalAudioUrl: "",
+      audioType: "audio/mpeg",
+      published: true,
+      lyricsText: "",
+    });
+    setMobileEditorOpen(true);
   };
 
-  const openEditor = (chant: Chant | null) => {
+  const openExistingChant = (chant: Chant) => {
     setPendingDeletePaths([]);
-    if (!chant) {
-      setEditor({
-        id: null,
-        title: "",
-        sortOrder: chants.length,
-        audioUrl: "",
-        originalAudioUrl: "",
-        audioType: "audio/mpeg",
-        published: true,
-        lyricsText: "",
-      });
-      scrollEditorIntoView();
-      return;
-    }
-
-    const normalizedType: AudioType =
-      chant.audio_type === "audio/wav" ||
-      chant.audio_type === "audio/ogg" ||
-      chant.audio_type === "audio/mp4" ||
-      chant.audio_type === "audio/webm"
-        ? chant.audio_type
-        : "audio/mpeg";
-
-    setEditor({
-      id: chant.id,
-      title: chant.title,
-      sortOrder: chant.sort_order,
-      audioUrl: chant.audio_url ?? "",
-      originalAudioUrl: chant.audio_url ?? "",
-      audioType: normalizedType,
-      published: chant.published,
-      lyricsText: (chant.lyrics || []).join("\n"),
-    });
-    scrollEditorIntoView();
+    setEditor(buildEditorFromChant(chant));
+    setMobileEditorOpen(true);
   };
 
   const handleUploadAudio = async (file: File) => {
     if (!editor) return;
     if (file.size > MAX_AUDIO_BYTES) {
-      await openModal({
-        title: "File terlalu besar",
-        message: "Ukuran maksimal audio adalah 50 MB.",
-        tone: "danger",
-      });
+      onNotify({ tone: "error", message: "Ukuran maksimal audio adalah 50 MB." });
       return;
     }
 
@@ -123,26 +145,18 @@ export function ChantsManager({
         await deleteAdminMedia(token, previousPath).catch(() => {});
       }
 
-      const detectedType: AudioType =
-        uploaded.mimetype === "audio/wav" ||
-        uploaded.mimetype === "audio/ogg" ||
-        uploaded.mimetype === "audio/mp4" ||
-        uploaded.mimetype === "audio/webm"
-          ? uploaded.mimetype
-          : "audio/mpeg";
-
       setEditor((prev) =>
         prev
           ? {
               ...prev,
               audioUrl: uploaded.url,
-              audioType: detectedType,
+              audioType: toAudioType(uploaded.mimetype),
             }
           : null,
       );
-      await openModal({
-        title: "Audio diupload",
-        message: "Tekan Simpan chant untuk menyimpan tautan audio ini.",
+      onNotify({
+        tone: "success",
+        message: "Audio berhasil diupload. Klik Simpan perubahan untuk mengaitkan ke chant.",
       });
     } catch (err) {
       onError(err);
@@ -155,9 +169,9 @@ export function ChantsManager({
   const handleRemoveAudio = async () => {
     if (!editor?.audioUrl) return;
     const ok = await openModal({
-      title: "Lepas audio?",
+      title: "Lepas audio dari chant?",
       message:
-        "Audio akan dilepas dari chant ini dan dihapus dari server setelah Anda menekan Simpan chant.",
+        "Tautan audio akan dikosongkan dan berkas di server dihapus setelah Anda menekan Simpan perubahan.",
       tone: "danger",
       confirm: true,
       confirmLabel: "Lepas audio",
@@ -189,11 +203,9 @@ export function ChantsManager({
         published: editor.published,
       };
 
-      if (editor.id) {
-        await updateAdminChant(token, editor.id, payload);
-      } else {
-        await createAdminChant(token, payload);
-      }
+      const saved = editor.id
+        ? await updateAdminChant(token, editor.id, payload)
+        : await createAdminChant(token, payload);
 
       const toDelete = new Set(pendingDeletePaths);
       const oldPath = extractMediaPath(editor.originalAudioUrl);
@@ -205,11 +217,11 @@ export function ChantsManager({
       }
 
       setPendingDeletePaths([]);
-      setEditor(null);
+      setEditor(buildEditorFromChant(saved));
       await onRefresh();
-      await openModal({
-        title: "Chant tersimpan",
-        message: "Judul, audio, lirik, urutan, dan status publikasi berhasil diperbarui.",
+      onNotify({
+        tone: "success",
+        message: `Chant "${saved.title}" berhasil disimpan.`,
       });
     } catch (err) {
       onError(err);
@@ -221,12 +233,11 @@ export function ChantsManager({
   const handleDeleteChant = async () => {
     if (!editor?.id) return;
     const ok = await openModal({
-      title: "Hapus chant?",
-      message:
-        "Data chant, lirik, dan berkas audio terkait yang tidak dipakai chant lain akan dihapus permanen.",
+      title: "Hapus chant ini?",
+      message: `Chant "${editor.title}" beserta lirik dan berkas audio yang tidak dipakai chant lain akan dihapus permanen.`,
       tone: "danger",
       confirm: true,
-      confirmLabel: "Hapus",
+      confirmLabel: "Hapus chant",
     });
     if (!ok) return;
 
@@ -234,11 +245,9 @@ export function ChantsManager({
     try {
       await deleteAdminChant(token, editor.id);
       setEditor(null);
+      setMobileEditorOpen(false);
       await onRefresh();
-      await openModal({
-        title: "Chant terhapus",
-        message: "Chant telah dihapus dari database.",
-      });
+      onNotify({ tone: "success", message: "Chant berhasil dihapus." });
     } catch (err) {
       onError(err);
     } finally {
@@ -247,304 +256,374 @@ export function ChantsManager({
   };
 
   const previewUrl = editor?.audioUrl ? resolveMediaUrl(editor.audioUrl, PUBLIC_API_URL) : "";
+  const lyricLineCount = editor
+    ? editor.lyricsText
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean).length
+    : 0;
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="m-0 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-light">
-            Perpustakaan Chant
-          </p>
-          <h2 className="mt-1 font-display text-[clamp(44px,6vw,84px)] font-normal uppercase leading-[0.9] text-ink">
-            CHANTS.
-          </h2>
-          <p className="mt-2 max-w-[460px] text-sm text-muted-light">
+          <h1 className="m-0 text-2xl font-semibold tracking-[-0.02em] text-admin-ink">Chants</h1>
+          <p className="mt-1 text-sm text-muted-light">
             {publishedCount} tayang
-            {draftCount > 0 ? `, ${draftCount} draft` : ""}. Pilih lagu untuk mengubah audio, lirik,
-            dan urutan.
+            {draftCount > 0 ? `, ${draftCount} draft` : ""} dari total {chants.length} chant.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => openEditor(null)}
-          className="min-h-[44px] bg-ink px-5 text-xs font-bold uppercase tracking-[0.08em] text-ivory hover:bg-crimson-dark"
+          onClick={openNewChant}
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-crimson-dark px-4 text-sm font-medium text-white transition-colors hover:bg-crimson"
         >
-          Tambah chant
+          <PlusIcon />
+          <span>Tambah chant</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(300px,0.92fr)_minmax(360px,1.08fr)]">
-        <div className="order-2 border-t-2 border-ink lg:order-1">
-          {chants.length === 0 ? (
-            <p className="py-8 text-sm text-muted-light">
-              Belum ada chant di database. Klik Tambah chant untuk membuat entri pertama.
-            </p>
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(320px,0.92fr)_minmax(380px,1.08fr)]">
+        <section
+          aria-label="Daftar chant"
+          className={`overflow-hidden rounded-xl border border-line-light bg-white ${
+            mobileEditorOpen ? "hidden xl:block" : "block"
+          }`}
+        >
+          <div className="space-y-3 border-b border-line-light bg-admin-bg/50 p-3.5">
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-light" />
+              <input
+                type="search"
+                aria-label="Cari judul chant"
+                placeholder="Cari judul chant..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="h-10 w-full rounded-lg border border-line-light bg-white pl-9 pr-3 text-sm text-admin-ink placeholder:text-muted-light/70 focus:border-crimson-dark focus:outline-none"
+              />
+            </div>
+
+            <fieldset className="m-0 flex items-center gap-1.5 border-0 p-0">
+              <legend className="sr-only">Filter status</legend>
+              {(
+                [
+                  { id: "all", label: `Semua (${chants.length})` },
+                  { id: "published", label: `Tayang (${publishedCount})` },
+                  { id: "draft", label: `Draft (${draftCount})` },
+                ] as const
+              ).map((option) => {
+                const active = statusFilter === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setStatusFilter(option.id)}
+                    className={`h-8 rounded-md border px-2.5 text-xs font-medium transition-colors ${
+                      active
+                        ? "border-admin-ink bg-admin-ink text-white"
+                        : "border-line-light bg-white text-muted-light hover:text-admin-ink"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </fieldset>
+          </div>
+
+          {filteredChants.length === 0 ? (
+            <div className="px-5 py-10 text-center">
+              <p className="m-0 text-sm font-medium text-admin-ink">
+                {chants.length === 0 ? "Belum ada chant." : "Tidak ada chant yang cocok."}
+              </p>
+              <p className="mt-1 text-xs text-muted-light">
+                {chants.length === 0
+                  ? "Tambahkan chant pertama untuk menampilkannya di katalog publik."
+                  : "Ubah kata kunci pencarian atau pilih filter Semua."}
+              </p>
+            </div>
           ) : (
-            chants.map((chant, idx) => {
-              const selected = editor?.id === chant.id;
-              return (
-                <div
-                  key={chant.id}
-                  className={`grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line-light py-3.5 pl-3 transition-colors ${
-                    selected
-                      ? "border-l-[3px] border-l-crimson-dark bg-white/50 text-crimson-dark"
-                      : "border-l-[3px] border-l-transparent text-ink"
-                  }`}
-                >
-                  <span className="text-xs font-semibold tabular-nums text-muted-light">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0">
-                    <strong className="block truncate font-serif text-lg font-normal">
-                      {normalizeBrandText(chant.title)}
-                    </strong>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
+            <ul className="m-0 max-h-[680px] list-none divide-y divide-line-light/75 overflow-y-auto p-0">
+              {filteredChants.map((chant, idx) => {
+                const selected = editor?.id === chant.id;
+                return (
+                  <li key={chant.id}>
+                    <button
+                      type="button"
+                      aria-current={selected ? "true" : undefined}
+                      onClick={() => openExistingChant(chant)}
+                      className={`grid w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 text-left transition-colors ${
+                        selected ? "bg-[#fef2f2]" : "bg-white hover:bg-admin-bg/70"
+                      }`}
+                    >
+                      <span className="text-xs font-medium tabular-nums text-muted-light">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <div className="min-w-0">
+                        <span
+                          className={`block truncate text-sm font-medium ${
+                            selected ? "text-crimson-dark" : "text-admin-ink"
+                          }`}
+                        >
+                          {normalizeBrandText(chant.title)}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted-light">
+                          Urutan {chant.sort_order} ·{" "}
+                          {chant.audio_url
+                            ? chant.audio_type.replace("audio/", "").toUpperCase()
+                            : "Tanpa audio"}{" "}
+                          · {chant.lyrics.length} baris
+                        </span>
+                      </div>
                       <span
-                        className={`inline-block border px-1.5 py-0.5 font-semibold uppercase tracking-[0.06em] ${
+                        className={`rounded-md border px-2 py-0.5 text-xs font-medium ${
                           chant.published
-                            ? "border-ink/25 bg-ink/5 text-ink"
-                            : "border-crimson-dark/40 bg-crimson-dark/10 text-crimson-dark"
+                            ? "border-[#bbf7d0] bg-[#dcfce7] text-[#166534]"
+                            : "border-line-light bg-admin-rail text-muted-light"
                         }`}
                       >
                         {chant.published ? "Tayang" : "Draft"}
                       </span>
-                      <span className="text-muted-light">
-                        Urutan {chant.sort_order}
-                        {chant.audio_url ? "" : " · Tanpa audio"}
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    aria-current={selected ? "true" : undefined}
-                    onClick={() => openEditor(chant)}
-                    className={`min-h-[44px] border px-3.5 text-xs font-bold uppercase tracking-[0.08em] transition-colors ${
-                      selected
-                        ? "border-crimson-dark bg-crimson-dark text-ivory"
-                        : "border-line-light text-ink hover:border-ink hover:bg-ink hover:text-ivory"
-                    }`}
-                  >
-                    {selected ? "Aktif" : "Edit"}
-                  </button>
-                </div>
-              );
-            })
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </div>
+        </section>
 
-        <div className="order-1 lg:order-2 lg:sticky lg:top-6">
+        <section
+          aria-label="Editor chant"
+          className={`xl:sticky xl:top-6 ${mobileEditorOpen ? "block" : "hidden xl:block"}`}
+        >
           {editor ? (
             <form
-              ref={editorRef}
               onSubmit={handleSubmit}
-              className="grid gap-4 border border-line-light bg-white/55 p-6"
+              className="overflow-hidden rounded-xl border border-line-light bg-white"
             >
-              <div className="mb-1 flex items-start justify-between gap-4 border-b border-line-light pb-4">
-                <div>
-                  <p className="m-0 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-light">
-                    Editor Chant
-                  </p>
-                  <h3 className="mt-1 font-serif text-2xl font-normal text-ink">
-                    {editor.id ? "Edit chant" : "Chant baru"}
-                  </h3>
+              <div className="flex items-center justify-between gap-3 border-b border-line-light px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setMobileEditorOpen(false)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-light px-2.5 text-xs font-medium text-admin-ink xl:hidden"
+                  >
+                    <ArrowLeftIcon className="h-3.5 w-3.5" />
+                    <span>Daftar</span>
+                  </button>
+                  <h2 className="m-0 text-base font-semibold text-admin-ink">
+                    {editor.id ? "Edit Chant" : "Chant Baru"}
+                  </h2>
                 </div>
+
                 <button
                   type="button"
                   aria-label="Tutup editor"
-                  onClick={() => setEditor(null)}
-                  className="min-h-[44px] min-w-[44px] border border-line-light text-lg text-ink hover:border-ink"
+                  onClick={() => {
+                    setEditor(null);
+                    setMobileEditorOpen(false);
+                  }}
+                  className="grid h-9 w-9 place-items-center rounded-lg text-muted-light transition-colors hover:bg-admin-rail hover:text-admin-ink"
                 >
-                  ×
+                  <CloseIcon />
                 </button>
               </div>
 
-              <div className="grid gap-1.5">
-                <label
-                  htmlFor="chant-title"
-                  className="text-xs font-bold uppercase tracking-[0.05em]"
-                >
-                  Judul
-                </label>
-                <input
-                  id="chant-title"
-                  required
-                  value={editor.title}
-                  onChange={(e) => setEditor((p) => (p ? { ...p, title: e.target.value } : null))}
-                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 p-5">
                 <div className="grid gap-1.5">
-                  <label
-                    htmlFor="chant-order"
-                    className="text-xs font-bold uppercase tracking-[0.05em]"
-                  >
-                    Urutan
+                  <label htmlFor="chant-title" className="text-[13px] font-medium text-admin-ink">
+                    Judul chant
                   </label>
                   <input
-                    id="chant-order"
-                    type="number"
-                    min={0}
+                    id="chant-title"
                     required
-                    value={editor.sortOrder}
-                    onChange={(e) =>
-                      setEditor((p) => (p ? { ...p, sortOrder: Number(e.target.value) } : null))
-                    }
-                    className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
+                    placeholder="Contoh: Teknik Jaya"
+                    value={editor.title}
+                    onChange={(e) => setEditor((p) => (p ? { ...p, title: e.target.value } : null))}
+                    className="h-10 rounded-lg border border-line-light bg-white px-3 text-sm text-admin-ink focus:border-crimson-dark focus:outline-none"
                   />
                 </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid gap-1.5">
+                    <label htmlFor="chant-order" className="text-[13px] font-medium text-admin-ink">
+                      Urutan tampil
+                    </label>
+                    <input
+                      id="chant-order"
+                      type="number"
+                      min={0}
+                      required
+                      value={editor.sortOrder}
+                      onChange={(e) =>
+                        setEditor((p) => (p ? { ...p, sortOrder: Number(e.target.value) } : null))
+                      }
+                      className="h-10 rounded-lg border border-line-light bg-white px-3 text-sm tabular-nums text-admin-ink focus:border-crimson-dark focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="grid gap-1.5">
+                    <label
+                      htmlFor="chant-audio-type"
+                      className="text-[13px] font-medium text-admin-ink"
+                    >
+                      Format audio
+                    </label>
+                    <select
+                      id="chant-audio-type"
+                      value={editor.audioType}
+                      onChange={(e) =>
+                        setEditor((p) =>
+                          p ? { ...p, audioType: e.target.value as AudioType } : null,
+                        )
+                      }
+                      className="h-10 rounded-lg border border-line-light bg-white px-3 text-sm text-admin-ink focus:border-crimson-dark focus:outline-none"
+                    >
+                      <option value="audio/mpeg">MP3 (audio/mpeg)</option>
+                      <option value="audio/wav">WAV (audio/wav)</option>
+                      <option value="audio/ogg">OGG (audio/ogg)</option>
+                      <option value="audio/mp4">M4A (audio/mp4)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid gap-2 rounded-lg border border-line-light bg-admin-bg/50 p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="chant-audio-url"
+                      className="text-[13px] font-medium text-admin-ink"
+                    >
+                      Berkas Audio
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <label className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-light bg-white px-3 text-xs font-medium text-admin-ink transition-colors hover:border-admin-ink">
+                        <UploadIcon className="h-3.5 w-3.5" />
+                        <span>{uploading ? "Mengupload..." : "Upload audio"}</span>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a"
+                          disabled={uploading}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) void handleUploadAudio(file);
+                          }}
+                          className="sr-only"
+                        />
+                      </label>
+                      {editor.audioUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleRemoveAudio()}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#fecaca] bg-white px-3 text-xs font-medium text-crimson-dark transition-colors hover:bg-[#fef2f2]"
+                        >
+                          <TrashIcon className="h-3.5 w-3.5" />
+                          <span>Lepas</span>
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <input
+                    id="chant-audio-url"
+                    type="text"
+                    placeholder="/media/audio/... atau https://..."
+                    value={editor.audioUrl}
+                    onChange={(e) =>
+                      setEditor((p) => (p ? { ...p, audioUrl: e.target.value } : null))
+                    }
+                    className="h-10 rounded-lg border border-line-light bg-white px-3 text-sm text-admin-ink focus:border-crimson-dark focus:outline-none"
+                  />
+
+                  {previewUrl ? (
+                    <audio controls preload="none" src={previewUrl} className="mt-1 h-10 w-full" />
+                  ) : (
+                    <p className="m-0 text-xs text-muted-light">
+                      Belum ada audio terpasang. Format yang didukung: MP3, WAV, OGG, M4A (maks. 50
+                      MB).
+                    </p>
+                  )}
+                </div>
+
+                <label className="flex min-h-[40px] items-center gap-2.5 text-sm font-medium text-admin-ink">
+                  <input
+                    type="checkbox"
+                    checked={editor.published}
+                    onChange={(e) =>
+                      setEditor((p) => (p ? { ...p, published: e.target.checked } : null))
+                    }
+                    className="h-4 w-4 rounded accent-crimson-dark"
+                  />
+                  <span>Tampilkan di situs publik</span>
+                </label>
 
                 <div className="grid gap-1.5">
-                  <label
-                    htmlFor="chant-audio-type"
-                    className="text-xs font-bold uppercase tracking-[0.05em]"
-                  >
-                    Format audio
-                  </label>
-                  <select
-                    id="chant-audio-type"
-                    value={editor.audioType}
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="chant-lyrics"
+                      className="text-[13px] font-medium text-admin-ink"
+                    >
+                      Lirik
+                    </label>
+                    <span className="text-xs tabular-nums text-muted-light">
+                      {lyricLineCount} baris
+                    </span>
+                  </div>
+                  <textarea
+                    id="chant-lyrics"
+                    rows={10}
+                    placeholder="Satu baris per baris lirik..."
+                    value={editor.lyricsText}
                     onChange={(e) =>
-                      setEditor((p) =>
-                        p ? { ...p, audioType: e.target.value as AudioType } : null,
-                      )
+                      setEditor((p) => (p ? { ...p, lyricsText: e.target.value } : null))
                     }
-                    className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
-                  >
-                    <option value="audio/mpeg">MP3 (audio/mpeg)</option>
-                    <option value="audio/wav">WAV (audio/wav)</option>
-                    <option value="audio/ogg">OGG (audio/ogg)</option>
-                    <option value="audio/mp4">M4A (audio/mp4)</option>
-                  </select>
+                    className="w-full rounded-lg border border-line-light bg-white px-3.5 py-2.5 text-sm leading-relaxed text-admin-ink focus:border-crimson-dark focus:outline-none"
+                  />
                 </div>
               </div>
 
-              <div className="grid gap-1.5">
-                <label
-                  htmlFor="chant-audio-url"
-                  className="text-xs font-bold uppercase tracking-[0.05em]"
-                >
-                  Audio URL
-                </label>
-                <input
-                  id="chant-audio-url"
-                  type="text"
-                  placeholder="/media/audio/... atau https://..."
-                  value={editor.audioUrl}
-                  onChange={(e) =>
-                    setEditor((p) => (p ? { ...p, audioUrl: e.target.value } : null))
-                  }
-                  className="min-h-[44px] rounded-[2px] border border-line-light bg-white/80 px-3 py-2 text-sm text-ink"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="relative inline-flex min-h-[44px] flex-1 items-center justify-center border border-dashed border-crimson-dark px-4 text-xs font-bold uppercase tracking-[0.06em] text-crimson-dark hover:bg-crimson-dark/5">
-                  <span>{uploading ? "Mengupload..." : "Upload audio (MP3/WAV)"}</span>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a"
-                    disabled={uploading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) void handleUploadAudio(file);
-                    }}
-                    className="sr-only"
-                  />
-                </label>
-                <button
-                  type="button"
-                  disabled={!editor.audioUrl}
-                  onClick={() => void handleRemoveAudio()}
-                  className="min-h-[44px] border border-crimson-dark px-4 text-xs font-bold uppercase tracking-[0.06em] text-crimson-dark hover:bg-crimson-dark hover:text-ivory disabled:opacity-40"
-                >
-                  Lepas audio
-                </button>
-              </div>
-
-              {previewUrl ? (
-                <audio controls preload="none" src={previewUrl} className="h-10 w-full" />
-              ) : null}
-
-              <label className="flex min-h-[44px] items-center gap-2.5 text-xs font-bold uppercase tracking-[0.05em] text-ink">
-                <input
-                  type="checkbox"
-                  checked={editor.published}
-                  onChange={(e) =>
-                    setEditor((p) => (p ? { ...p, published: e.target.checked } : null))
-                  }
-                  className="h-4 w-4 accent-crimson-dark"
-                />
-                <span>Tampilkan di website publik</span>
-              </label>
-
-              <div className="grid gap-1.5">
-                <label
-                  htmlFor="chant-lyrics"
-                  className="text-xs font-bold uppercase tracking-[0.05em]"
-                >
-                  Lirik{" "}
-                  <span className="font-normal normal-case text-muted-light">
-                    (satu baris per baris lirik)
-                  </span>
-                </label>
-                <textarea
-                  id="chant-lyrics"
-                  rows={12}
-                  placeholder="Tulis lirik di sini..."
-                  value={editor.lyricsText}
-                  onChange={(e) =>
-                    setEditor((p) => (p ? { ...p, lyricsText: e.target.value } : null))
-                  }
-                  className="w-full rounded-[2px] border border-line-light bg-white/80 px-3 py-2.5 text-sm leading-relaxed text-ink"
-                />
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light bg-admin-bg/50 px-5 py-3.5">
                 <button
                   type="submit"
                   disabled={saving || uploading}
-                  className="min-h-[44px] bg-ink px-6 text-xs font-bold uppercase tracking-[0.08em] text-ivory hover:bg-crimson-dark disabled:opacity-60"
+                  className="h-10 rounded-lg bg-admin-ink px-5 text-sm font-medium text-white transition-colors hover:bg-crimson-dark disabled:opacity-60"
                 >
-                  {saving ? "Menyimpan..." : "Simpan chant"}
+                  {saving ? "Menyimpan..." : "Simpan perubahan"}
                 </button>
+
                 {editor.id ? (
                   <button
                     type="button"
                     disabled={saving}
                     onClick={() => void handleDeleteChant()}
-                    className="min-h-[44px] border border-crimson-dark px-5 text-xs font-bold uppercase tracking-[0.08em] text-crimson-dark hover:bg-crimson-dark hover:text-ivory disabled:opacity-60"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#fecaca] bg-white px-4 text-sm font-medium text-crimson-dark transition-colors hover:bg-[#fef2f2] disabled:opacity-60"
                   >
-                    Hapus chant
+                    <TrashIcon />
+                    <span>Hapus chant</span>
                   </button>
                 ) : null}
               </div>
             </form>
           ) : (
-            <div className="border border-line-light bg-white/40 p-7">
-              <p className="m-0 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-light">
-                Editor Chant
-              </p>
-              <h3 className="mt-2 font-serif text-2xl font-normal text-ink">
-                Pilih lagu untuk diedit
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-light">
-                Tekan tombol <strong className="text-ink">Edit</strong> pada salah satu chant di
-                daftar untuk mengubah lirik, urutan, atau mengganti berkas audio.
+            <div className="rounded-xl border border-line-light bg-white p-8 text-center">
+              <p className="m-0 text-base font-semibold text-admin-ink">Pilih chant dari daftar</p>
+              <p className="mx-auto mt-1.5 max-w-xs text-sm text-muted-light">
+                Klik salah satu chant di sebelah kiri untuk mengedit lirik dan audio, atau buat
+                chant baru.
               </p>
               <button
                 type="button"
-                onClick={() => openEditor(null)}
-                className="mt-5 min-h-[44px] border border-ink px-5 text-xs font-bold uppercase tracking-[0.08em] text-ink hover:bg-ink hover:text-ivory"
+                onClick={openNewChant}
+                className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-admin-ink px-4 text-sm font-medium text-white hover:bg-crimson-dark"
               >
-                Buat chant baru
+                <PlusIcon />
+                <span>Tambah chant baru</span>
               </button>
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

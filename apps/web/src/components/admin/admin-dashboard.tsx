@@ -12,6 +12,17 @@ import {
   saveStoredSession,
   verifyAdminSession,
 } from "@/lib/api";
+import {
+  AlertIcon,
+  CheckCircleIcon,
+  CloseIcon,
+  ExternalIcon,
+  LogOutIcon,
+  MenuIcon,
+  MusicIcon,
+  ShieldIcon,
+  SlidersIcon,
+} from "./admin-icons";
 import { AdminWorkspaceSkeleton } from "./admin-skeleton";
 import { ChantsManager } from "./chants-manager";
 import { ConfirmModal, type ModalConfig } from "./confirm-modal";
@@ -19,19 +30,35 @@ import { LoginForm } from "./login-form";
 import { PasswordManager } from "./password-manager";
 import { SettingsManager } from "./settings-manager";
 
-type AdminTab = "chants" | "settings" | "security";
+type AdminSection = "chants" | "settings" | "security";
+
+export interface ToastNotice {
+  tone: "success" | "error";
+  message: string;
+}
 
 export function AdminDashboard() {
   const [session, setSession] = useState<StoredSession | null>(null);
   const [booting, setBooting] = useState(true);
-  const [activeTab, setActiveTab] = useState<AdminTab>("chants");
+  const [activeSection, setActiveSection] = useState<AdminSection>("chants");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [chants, setChants] = useState<Chant[]>([]);
   const [settings, setSettings] = useState<SiteSettings>({});
   const [loadingData, setLoadingData] = useState(false);
-  const [statusError, setStatusError] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastNotice | null>(null);
 
   const [modal, setModal] = useState<ModalConfig | null>(null);
   const modalResolverRef = useRef<((confirmed: boolean) => void) | null>(null);
+  const mobileMenuBtnRef = useRef<HTMLButtonElement>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback((notice: ToastNotice) => {
+    setToast(notice);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+    }, 5000);
+  }, []);
 
   const openModal = useCallback((config: ModalConfig) => {
     return new Promise<boolean>((resolve) => {
@@ -52,30 +79,25 @@ export function AdminDashboard() {
     setSession(null);
     setChants([]);
     setSettings({});
+    setMobileNavOpen(false);
   }, []);
 
   const handleApiError = useCallback(
     (err: unknown) => {
       if (err instanceof ApiError && err.status === 401) {
         logout();
-        void openModal({
-          title: "Sesi berakhir",
-          message: "Silakan masuk kembali untuk melanjutkan.",
-          tone: "danger",
-        });
+        showToast({ tone: "error", message: "Sesi berakhir. Silakan masuk kembali." });
         return;
       }
       const message = err instanceof Error ? err.message : "Terjadi kesalahan pada server.";
-      setStatusError(message);
-      void openModal({ title: "Gagal memproses", message, tone: "danger" });
+      showToast({ tone: "error", message });
     },
-    [logout, openModal],
+    [logout, showToast],
   );
 
   const loadData = useCallback(
     async (token: string) => {
       setLoadingData(true);
-      setStatusError(null);
       try {
         const [chantRows, settingRows] = await Promise.all([
           listAdminChants(token),
@@ -122,6 +144,18 @@ export function AdminDashboard() {
     };
   }, [loadData]);
 
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileNavOpen(false);
+        mobileMenuBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileNavOpen]);
+
   if (booting) {
     return <AdminWorkspaceSkeleton label="Memeriksa sesi admin..." />;
   }
@@ -137,154 +171,233 @@ export function AdminDashboard() {
     );
   }
 
-  const tabs: Array<{ id: AdminTab; label: string }> = [
-    { id: "chants", label: "Chants & lirik" },
-    { id: "settings", label: "Pengaturan halaman" },
-    { id: "security", label: "Keamanan" },
+  const navItems: Array<{
+    id: AdminSection;
+    label: string;
+    badge?: number;
+    icon: typeof MusicIcon;
+  }> = [
+    { id: "chants", label: "Chants", badge: chants.length, icon: MusicIcon },
+    { id: "settings", label: "Pengaturan Situs", icon: SlidersIcon },
+    { id: "security", label: "Keamanan", icon: ShieldIcon },
   ];
 
-  return (
-    <>
-      <main className="mx-auto max-w-[1440px] px-5 py-8 sm:px-10 sm:py-12">
-        <header className="flex flex-wrap items-end justify-between gap-6 border-b border-ink pb-7">
-          <div>
-            <p className="m-0 text-[11px] font-bold uppercase tracking-[0.16em] text-crimson-dark">
-              Panel Kelola CIVILION 1949
-            </p>
-            <h1 className="mt-1 font-display text-[clamp(44px,7vw,92px)] font-normal uppercase leading-[0.88] text-ink">
-              CIVILION <em className="text-outline-crimson not-italic">ADMIN.</em>
-            </h1>
+  const selectSection = (section: AdminSection) => {
+    setActiveSection(section);
+    setMobileNavOpen(false);
+  };
+
+  const renderSidebarContent = () => (
+    <div className="flex h-full flex-col justify-between p-4">
+      <div>
+        <div className="flex items-center gap-3 px-2 py-2">
+          <img
+            src="/assets/images/logo-civilion.jpg"
+            alt="Logo CIVILION 1949"
+            width={34}
+            height={34}
+            className="h-8 w-8 rounded-full object-contain"
+          />
+          <div className="min-w-0">
+            <p className="m-0 truncate text-sm font-semibold text-admin-ink">CIVILION 1949</p>
+            <p className="m-0 text-xs text-muted-light">Admin Katalog</p>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href="/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[44px] items-center border border-line-light px-4 text-xs font-bold uppercase tracking-[0.08em] text-ink hover:border-ink"
-            >
-              Lihat website
-            </Link>
-            <button
-              type="button"
-              onClick={logout}
-              className="min-h-[44px] border border-crimson-dark px-4 text-xs font-bold uppercase tracking-[0.08em] text-crimson-dark hover:bg-crimson-dark hover:text-ivory"
-            >
-              Keluar
-            </button>
-          </div>
-        </header>
-
-        {statusError ? (
-          <p
-            role="alert"
-            className="mt-5 border-l-2 border-crimson-dark bg-crimson-dark/10 px-4 py-2.5 text-xs font-medium text-crimson-dark"
-          >
-            {statusError}
-          </p>
-        ) : null}
-
-        <div
-          role="tablist"
-          aria-label="Bagian admin"
-          className="my-8 flex gap-6 overflow-x-auto border-b border-line-light"
-        >
-          {tabs.map((tab) => {
-            const selected = activeTab === tab.id;
+        <nav aria-label="Menu admin" className="mt-6 space-y-1">
+          {navItems.map((item) => {
+            const active = activeSection === item.id;
+            const Icon = item.icon;
             return (
               <button
-                key={tab.id}
-                role="tab"
-                id={`tab-${tab.id}`}
+                key={item.id}
                 type="button"
-                aria-selected={selected}
-                aria-controls={`panel-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[44px] shrink-0 border-b-2 pb-3 text-xs font-bold uppercase tracking-[0.08em] transition-colors ${
-                  selected
-                    ? "border-crimson-dark text-ink"
-                    : "border-transparent text-muted-light hover:text-ink"
+                aria-current={active ? "page" : undefined}
+                onClick={() => selectSection(item.id)}
+                className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-lg border px-3 text-left text-sm transition-colors ${
+                  active
+                    ? "border-line-light bg-white font-semibold text-admin-ink shadow-[0_1px_2px_rgba(17,17,17,0.04)]"
+                    : "border-transparent font-medium text-muted-light hover:bg-black/[0.04] hover:text-admin-ink"
                 }`}
               >
-                {tab.label}
+                <span className="flex items-center gap-2.5">
+                  <Icon className={active ? "h-4 w-4 text-crimson-dark" : "h-4 w-4"} />
+                  <span>{item.label}</span>
+                </span>
+                {item.badge !== undefined ? (
+                  <span
+                    className={`rounded-md px-1.5 py-0.5 text-xs tabular-nums ${
+                      active ? "bg-admin-rail font-semibold text-admin-ink" : "text-muted-light"
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                ) : null}
               </button>
             );
           })}
-        </div>
+        </nav>
+      </div>
 
-        {loadingData ? (
-          <div aria-busy="true" className="grid grid-cols-1 gap-10 lg:grid-cols-[0.92fr_1.08fr]">
-            <span role="status" className="sr-only">
-              Memuat data chant dan pengaturan...
-            </span>
-            <div className="space-y-3 border-t-2 border-ink pt-4">
-              {[0, 1, 2, 3, 4, 5].map((row) => (
-                <div
-                  key={row}
-                  className="flex items-center justify-between border-b border-line-light py-3"
-                >
-                  <div className="space-y-2">
-                    <div className="skeleton-light h-5 w-48 rounded-[2px] sm:w-64" />
-                    <div className="skeleton-light h-3 w-28 rounded-[2px]" />
-                  </div>
-                  <div className="skeleton-light h-11 w-16 rounded-[2px]" />
-                </div>
-              ))}
+      <div className="space-y-1 border-t border-line-light pt-4">
+        <p className="m-0 truncate px-3 pb-2 text-xs text-muted-light">{session.user.email}</p>
+        <Link
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-muted-light transition-colors hover:bg-black/[0.04] hover:text-admin-ink"
+        >
+          <ExternalIcon />
+          <span>Lihat Situs</span>
+        </Link>
+        <button
+          type="button"
+          onClick={logout}
+          className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-crimson-dark transition-colors hover:bg-[#fef2f2]"
+        >
+          <LogOutIcon />
+          <span>Keluar</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)]">
+        <aside className="hidden border-r border-line-light bg-admin-rail lg:sticky lg:top-0 lg:block lg:h-dvh">
+          {renderSidebarContent()}
+        </aside>
+
+        <div className="flex min-w-0 flex-col">
+          <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line-light bg-admin-rail/95 px-4 backdrop-blur-sm lg:hidden">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/assets/images/logo-civilion.jpg"
+                alt="CIVILION 1949"
+                width={28}
+                height={28}
+                className="h-7 w-7 rounded-full object-contain"
+              />
+              <span className="text-sm font-semibold text-admin-ink">CIVILION Admin</span>
             </div>
-            <div className="space-y-4 border border-line-light bg-white/40 p-6">
-              <div className="skeleton-light h-7 w-40 rounded-[2px]" />
-              <div className="skeleton-light h-11 w-full rounded-[2px]" />
-              <div className="skeleton-light h-44 w-full rounded-[2px]" />
-            </div>
-          </div>
-        ) : (
-          <>
-            <section
-              id="panel-chants"
-              role="tabpanel"
-              aria-labelledby="tab-chants"
-              hidden={activeTab !== "chants"}
+            <button
+              ref={mobileMenuBtnRef}
+              type="button"
+              aria-expanded={mobileNavOpen}
+              aria-controls="admin-mobile-drawer"
+              onClick={() => setMobileNavOpen(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-light bg-white px-3 text-xs font-semibold text-admin-ink"
             >
+              <MenuIcon className="h-4 w-4" />
+              <span>Menu</span>
+            </button>
+          </header>
+
+          {mobileNavOpen ? (
+            <div className="fixed inset-0 z-40 lg:hidden">
+              <button
+                type="button"
+                aria-label="Tutup menu"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  mobileMenuBtnRef.current?.focus();
+                }}
+                className="fixed inset-0 bg-ink/45"
+              />
+              <aside
+                id="admin-mobile-drawer"
+                className="relative z-10 h-full w-[272px] max-w-[85vw] border-r border-line-light bg-admin-rail shadow-2xl"
+              >
+                <div className="flex justify-end px-3 pt-3">
+                  <button
+                    type="button"
+                    aria-label="Tutup menu"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      mobileMenuBtnRef.current?.focus();
+                    }}
+                    className="grid h-10 w-10 place-items-center rounded-lg text-muted-light hover:bg-black/5 hover:text-admin-ink"
+                  >
+                    <CloseIcon />
+                  </button>
+                </div>
+                <div className="h-[calc(100%-52px)]">{renderSidebarContent()}</div>
+              </aside>
+            </div>
+          ) : null}
+
+          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
+            {toast ? (
+              <div
+                role={toast.tone === "error" ? "alert" : "status"}
+                className={`mb-6 flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${
+                  toast.tone === "error"
+                    ? "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
+                    : "border-[#bbf7d0] bg-[#dcfce7] text-[#166534]"
+                }`}
+              >
+                <span className="flex items-center gap-2.5 font-medium">
+                  {toast.tone === "error" ? <AlertIcon /> : <CheckCircleIcon />}
+                  <span>{toast.message}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-label="Tutup notifikasi"
+                  onClick={() => setToast(null)}
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-md opacity-75 hover:opacity-100"
+                >
+                  <CloseIcon className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : null}
+
+            {loadingData ? (
+              <div aria-busy="true" className="grid grid-cols-1 gap-6 xl:grid-cols-[0.95fr_1.05fr]">
+                <span role="status" className="sr-only">
+                  Memuat data chant dan pengaturan...
+                </span>
+                <div className="space-y-3 rounded-xl border border-line-light bg-white p-5">
+                  <div className="skeleton-light h-10 w-full rounded-lg" />
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <div key={i} className="skeleton-light h-14 w-full rounded-lg" />
+                  ))}
+                </div>
+                <div className="space-y-4 rounded-xl border border-line-light bg-white p-6">
+                  <div className="skeleton-light h-6 w-40 rounded" />
+                  <div className="skeleton-light h-10 w-full rounded-lg" />
+                  <div className="skeleton-light h-48 w-full rounded-lg" />
+                </div>
+              </div>
+            ) : activeSection === "chants" ? (
               <ChantsManager
                 token={session.access_token}
                 chants={chants}
                 onRefresh={() => loadData(session.access_token)}
+                onNotify={showToast}
                 onError={handleApiError}
                 openModal={openModal}
               />
-            </section>
-
-            <section
-              id="panel-settings"
-              role="tabpanel"
-              aria-labelledby="tab-settings"
-              hidden={activeTab !== "settings"}
-            >
+            ) : activeSection === "settings" ? (
               <SettingsManager
                 token={session.access_token}
                 initialSettings={settings}
                 onUpdated={setSettings}
+                onNotify={showToast}
                 onError={handleApiError}
                 openModal={openModal}
               />
-            </section>
-
-            <section
-              id="panel-security"
-              role="tabpanel"
-              aria-labelledby="tab-security"
-              hidden={activeTab !== "security"}
-            >
+            ) : (
               <PasswordManager
                 token={session.access_token}
                 adminEmail={session.user.email}
+                onNotify={showToast}
                 onError={handleApiError}
-                openModal={openModal}
               />
-            </section>
-          </>
-        )}
-      </main>
+            )}
+          </main>
+        </div>
+      </div>
 
       <ConfirmModal modal={modal} onResolve={resolveModal} />
     </>

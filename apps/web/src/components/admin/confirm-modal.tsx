@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { CloseIcon } from "./admin-icons";
 
 export interface ModalConfig {
   title: string;
@@ -42,31 +43,36 @@ export function ConfirmModal({ modal, onResolve }: ConfirmModalProps) {
         type="button"
         aria-label="Tutup dialog"
         onClick={() => onResolve(false)}
-        className="fixed inset-0 bg-ink/70"
+        className="fixed inset-0 bg-ink/50"
       />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-modal-title"
-        className="relative z-10 w-full max-w-[440px] border-t-4 border-crimson-dark bg-paper p-7 text-ink shadow-2xl"
+        className="relative z-10 w-full max-w-[420px] rounded-xl border border-line-light bg-white p-6 text-admin-ink shadow-[0_20px_48px_rgba(17,17,17,0.18)]"
       >
-        <p className="m-0 text-[11px] font-bold uppercase tracking-[0.15em] text-crimson-dark">
-          {isDanger ? "Konfirmasi" : "CIVILION Admin"}
-        </p>
-        <h2
-          id="admin-modal-title"
-          className="mt-3 font-display text-4xl font-normal uppercase leading-none text-ink"
-        >
-          {modal.title}
-        </h2>
-        <p className="mt-4 text-sm leading-relaxed text-muted-light">{modal.message}</p>
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="admin-modal-title" className="m-0 text-lg font-semibold text-admin-ink">
+            {modal.title}
+          </h2>
+          <button
+            type="button"
+            aria-label="Tutup dialog"
+            onClick={() => onResolve(false)}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-light transition-colors hover:bg-admin-rail hover:text-admin-ink"
+          >
+            <CloseIcon />
+          </button>
+        </div>
 
-        <div className="mt-6 flex justify-end gap-3">
+        <p className="mt-2.5 text-sm leading-relaxed text-muted-light">{modal.message}</p>
+
+        <div className="mt-6 flex justify-end gap-2.5">
           {modal.confirm ? (
             <button
               type="button"
               onClick={() => onResolve(false)}
-              className="min-h-[44px] border border-ink bg-transparent px-4 text-xs font-bold uppercase tracking-[0.08em] text-ink hover:bg-ink/5"
+              className="h-10 rounded-lg border border-line-light bg-white px-4 text-sm font-medium text-admin-ink transition-colors hover:bg-admin-rail"
             >
               Batal
             </button>
@@ -75,8 +81,8 @@ export function ConfirmModal({ modal, onResolve }: ConfirmModalProps) {
             ref={primaryRef}
             type="button"
             onClick={() => onResolve(true)}
-            className={`min-h-[44px] px-5 text-xs font-bold uppercase tracking-[0.08em] text-ivory ${
-              isDanger ? "bg-crimson-dark hover:bg-crimson" : "bg-ink hover:bg-ink/85"
+            className={`h-10 rounded-lg px-4 text-sm font-medium text-white transition-colors ${
+              isDanger ? "bg-crimson-dark hover:bg-crimson" : "bg-admin-ink hover:bg-admin-ink/85"
             }`}
           >
             {confirmText}

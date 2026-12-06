@@ -14,8 +14,11 @@
   --color-crimson-dark: #b51218;
   --color-sleeve: #9e1016;
   --color-muted-dark: #a6a096;
-  --color-muted-light: #5a564f;
-  --color-line-light: #cec6b7;
+  --color-muted-light: #57534e;
+  --color-line-light: #dfd9ce;
+  --color-admin-bg: #f7f5f0;
+  --color-admin-rail: #efece5;
+  --color-admin-ink: #111111;
 }
 
 :root {

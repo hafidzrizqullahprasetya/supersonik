@@ -1,52 +1,64 @@
 export function AdminWorkspaceSkeleton({ label }: { label: string }) {
   return (
-    <div aria-busy="true" className="mx-auto max-w-[1440px] px-5 py-8 sm:px-10 sm:py-12">
+    <div aria-busy="true" className="grid min-h-dvh grid-cols-1 lg:grid-cols-[248px_1fr]">
       <span role="status" className="sr-only">
         {label}
       </span>
 
-      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-ink pb-7">
-        <div className="space-y-3">
-          <div className="skeleton-light h-3 w-40 rounded-[2px]" />
-          <div className="skeleton-light h-14 w-72 rounded-[2px] sm:h-20 sm:w-96" />
-        </div>
-        <div className="flex gap-3">
-          <div className="skeleton-light h-11 w-32 rounded-[2px]" />
-          <div className="skeleton-light h-11 w-24 rounded-[2px]" />
-        </div>
-      </div>
-
-      <div className="my-8 flex gap-6 border-b border-line-light pb-3">
-        <div className="skeleton-light h-4 w-28 rounded-[2px]" />
-        <div className="skeleton-light h-4 w-36 rounded-[2px]" />
-        <div className="skeleton-light h-4 w-24 rounded-[2px]" />
-      </div>
-
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.92fr_1.08fr]">
-        <div className="space-y-3 border-t-2 border-ink pt-4">
-          {[0, 1, 2, 3, 4, 5].map((row) => (
-            <div
-              key={row}
-              className="flex items-center justify-between border-b border-line-light py-3"
-            >
-              <div className="space-y-2">
-                <div className="skeleton-light h-5 w-48 rounded-[2px] sm:w-64" />
-                <div className="skeleton-light h-3 w-28 rounded-[2px]" />
-              </div>
-              <div className="skeleton-light h-11 w-16 rounded-[2px]" />
-            </div>
-          ))}
-        </div>
-
-        <div className="space-y-4 border border-line-light bg-white/40 p-6">
-          <div className="skeleton-light h-7 w-40 rounded-[2px]" />
-          <div className="skeleton-light h-11 w-full rounded-[2px]" />
-          <div className="grid grid-cols-2 gap-4">
-            <div className="skeleton-light h-11 w-full rounded-[2px]" />
-            <div className="skeleton-light h-11 w-full rounded-[2px]" />
+      <aside className="hidden border-r border-line-light bg-admin-rail p-5 lg:flex lg:flex-col lg:justify-between">
+        <div className="space-y-6">
+          <div className="flex items-center gap-3">
+            <div className="skeleton-light h-9 w-9 rounded-full" />
+            <div className="skeleton-light h-4 w-28 rounded" />
           </div>
-          <div className="skeleton-light h-44 w-full rounded-[2px]" />
-          <div className="skeleton-light h-11 w-36 rounded-[2px]" />
+          <div className="space-y-2">
+            <div className="skeleton-light h-10 w-full rounded-lg" />
+            <div className="skeleton-light h-10 w-full rounded-lg" />
+            <div className="skeleton-light h-10 w-full rounded-lg" />
+          </div>
+        </div>
+        <div className="space-y-2 border-t border-line-light pt-4">
+          <div className="skeleton-light h-4 w-36 rounded" />
+          <div className="skeleton-light h-9 w-full rounded-lg" />
+        </div>
+      </aside>
+
+      <div className="p-5 sm:p-8">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="skeleton-light h-7 w-40 rounded" />
+            <div className="skeleton-light h-4 w-64 rounded" />
+          </div>
+          <div className="skeleton-light h-10 w-32 rounded-lg" />
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(320px,0.95fr)_minmax(380px,1.05fr)]">
+          <div className="space-y-2.5 rounded-xl border border-line-light bg-white p-4">
+            <div className="skeleton-light h-10 w-full rounded-lg" />
+            {[0, 1, 2, 3, 4, 5].map((row) => (
+              <div
+                key={row}
+                className="flex items-center justify-between border-t border-line-light/70 py-3"
+              >
+                <div className="space-y-1.5">
+                  <div className="skeleton-light h-4 w-48 rounded" />
+                  <div className="skeleton-light h-3 w-28 rounded" />
+                </div>
+                <div className="skeleton-light h-6 w-14 rounded-md" />
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-4 rounded-xl border border-line-light bg-white p-6">
+            <div className="skeleton-light h-6 w-36 rounded" />
+            <div className="skeleton-light h-10 w-full rounded-lg" />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="skeleton-light h-10 w-full rounded-lg" />
+              <div className="skeleton-light h-10 w-full rounded-lg" />
+            </div>
+            <div className="skeleton-light h-44 w-full rounded-lg" />
+            <div className="skeleton-light h-10 w-36 rounded-lg" />
+          </div>
         </div>
       </div>
     </div>
