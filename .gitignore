@@ -4,11 +4,10 @@ dist
 coverage
 .turbo
 .vercel
+*.tsbuildinfo
 .env
 .env.*
 !.env.example
 data/media
-backend/data/media
-backup_supabase/media
 *.log
 .DS_Store
